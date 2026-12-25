@@ -20,7 +20,7 @@ final class FacetListingCriteriaBuilder implements FacetListingCriteriaBuilderIn
     {
         $criteria = new FacetListingCriteriaDTO();
 
-        $type = $request->query->getString('type');
+        $type = trim($request->query->getString('type'));
         $criteria->type = '' !== $type ? $type : null;
 
         $visible = $request->query->get('visible');
