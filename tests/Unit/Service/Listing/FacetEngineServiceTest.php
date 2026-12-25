@@ -155,4 +155,32 @@ final class FacetEngineServiceTest extends TestCase
         self::assertSame('hidden', $result->aggregations->visibility[1]->key);
         self::assertSame(1, $result->aggregations->visibility[1]->count);
     }
+
+    public function testResolveTrimsTypeAndSearchBeforeMatching(): void
+    {
+        $facetService = new class implements FacetServiceInterface {
+            public function listDemoFacets(): FacetCollectionDTO
+            {
+                return new FacetCollectionDTO([
+                    new FacetItemDTO('brand', 'Brand', 'term', true),
+                    new FacetItemDTO('price', 'Price', 'range', true),
+                ]);
+            }
+
+            public function materialize(FacetUpsertDTO $request): FacetItemDTO
+            {
+                return new FacetItemDTO('test', 'Test', 'term', true);
+            }
+        };
+
+        $service = new FacetEngineService($facetService);
+        $criteria = new FacetListingCriteriaDTO();
+        $criteria->type = ' term ';
+        $criteria->search = ' brand ';
+
+        $result = $service->resolve($criteria);
+
+        self::assertSame(['brand'], array_column($result->items, 'code'));
+        self::assertSame(1, $result->total);
+    }
 }

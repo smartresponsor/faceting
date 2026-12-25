@@ -33,8 +33,10 @@ final class FacetEngineService implements FacetEngineServiceInterface
 
         $filtered = [];
 
+        $type = null !== $criteria->type ? trim($criteria->type) : '';
+
         foreach ($items as $item) {
-            if (null !== $criteria->type && $item->type !== $criteria->type) {
+            if ('' !== $type && $item->type !== $type) {
                 continue;
             }
 
@@ -42,8 +44,9 @@ final class FacetEngineService implements FacetEngineServiceInterface
                 continue;
             }
 
-            if (null !== $criteria->search && '' !== $criteria->search) {
-                $needle = strtolower($criteria->search);
+            $search = null !== $criteria->search ? trim($criteria->search) : '';
+            if ('' !== $search) {
+                $needle = strtolower($search);
 
                 if (
                     !str_contains(strtolower($item->code), $needle)

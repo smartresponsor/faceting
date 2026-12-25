@@ -33,4 +33,13 @@ final class FacetListingCriteriaBuilderTest extends TestCase
         self::assertFalse($criteria->visible);
         self::assertSame('Brand', $criteria->search);
     }
+
+    public function testBuildFromRequestTrimsTypeAndDropsBlankType(): void
+    {
+        $padded = (new FacetListingCriteriaBuilder())->buildFromRequest(new Request(['type' => ' term ']));
+        $blank = (new FacetListingCriteriaBuilder())->buildFromRequest(new Request(['type' => '   ']));
+
+        self::assertSame('term', $padded->type);
+        self::assertNull($blank->type);
+    }
 }
